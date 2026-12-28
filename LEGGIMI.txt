@@ -1,0 +1,21 @@
+IMPOSTORE - come si avvia su Mac
+
+1. Installa Node.js (gratuito, versione LTS) da https://nodejs.org se non lo hai già.
+2. Apri il Terminale, scrivi  bash  seguito da uno spazio, trascina dentro
+   il file Avvia.command e premi Invio.
+3. Si apre il browser con un QR e un link: fallo aprire a tutti sul telefono,
+   anche al tuo. Il link per internet la prima volta può richiedere un minuto.
+4. Crea una stanza e invita gli altri. Tieni acceso il Mac e aperto il Terminale.
+5. Per chiudere: Ctrl+C nel Terminale. Stanze e punteggi si azzerano,
+   e la volta dopo il link sarà nuovo.
+
+COME FUNZIONA IL LINK
+Il gioco scarica ed esegue "cloudflared", il programma gratuito di Cloudflare,
+tramite il pacchetto npm "cloudflared". Crea un indirizzo temporaneo che porta
+solo a questo gioco. Chi ha il link può aprirlo: mandalo solo a chi gioca.
+Per usare solo il Wi-Fi di casa, senza internet:  node server.js --locale
+
+PER MODIFICARE
+parole.js            elenco delle parole
+gioco.js             regole e punteggi
+public/index.html    schermate

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Impostore</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23e5264f'/%3E%3Cpath d='M4 11q12-5 24 0 1 10-7 10-4 0-5-4-1 4-5 4-8 0-7-10z' fill='%23241438'/%3E%3Ccircle cx='11' cy='15' r='2.4' fill='%23fff'/%3E%3Ccircle cx='21' cy='15' r='2.4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffcb2e,#241438);--ink:light-dark(#241438,#fff4d6);--card:light-dark(#fff,#38224f);--soft:light-dark(#fff1c2,#4a3163);--red:#d91c46;--dark:#241438;--line:light-dark(#241438,#8f76a8)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{min-height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:18px;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+#app.wide{max-width:980px}
+h1,h2,h3,p{margin:0}h1{font-weight:900;font-size:clamp(46px,14vw,76px);line-height:.95;letter-spacing:-.03em}
+h2{font-weight:900;font-size:32px;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}h3{font-weight:700;font-size:18px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.go{background:var(--red);color:#fff;font-weight:700;font-size:20px;border-radius:18px;padding:16px 20px;width:100%;box-shadow:0 5px 0 #8d0f2c}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #8d0f2c}.go:disabled{opacity:.45;cursor:default}
+.alt{background:var(--card);font-weight:700;border-radius:16px;padding:12px 18px;width:100%}
+.txt{font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:8px}
+input[type=text],textarea{width:100%;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-size:18px}
+textarea{min-height:120px;resize:vertical}
+label.f{display:grid;gap:6px;font-weight:700}
+.panel{background:var(--card);border-radius:24px;padding:18px;display:grid;gap:14px}
+.row{display:flex;gap:10px;align-items:center}.row>.grow{flex:1}.mid{text-align:center}.small{font-size:15px;font-weight:400}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 8px}
+.who{display:grid;justify-items:center;gap:3px;text-align:center;font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere;position:relative;padding:0}
+.who svg{width:64px;height:64px}.who.off{opacity:.45}.who small{font-weight:400;font-size:13px}
+.who .x{position:absolute;top:-10px;right:-2px;width:44px;height:44px;font-size:20px}
+button.who{border-radius:20px;padding:10px 4px;background:var(--soft)}button.who.on{background:var(--red);color:#fff}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--soft);border-radius:16px;padding:4px}
+.seg button{border-radius:12px;font-weight:700;padding:8px 4px}.seg .on{background:var(--dark);color:#fff}
+.sw{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:6px 0}.sw b{display:block}.sw span{flex:1}
+.sw i{flex:none;width:52px;height:30px;border-radius:15px;background:var(--soft);border:2px solid var(--line);position:relative}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--line);transition:left .15s}
+.sw.on i{background:var(--red);border-color:var(--red)}.sw.on i::after{left:25px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--soft);border-radius:22px;padding:8px 14px;font-size:15px}.chips .on{background:var(--dark);color:#fff}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}summary::after{content:"+";margin-left:auto;font-size:24px}details[open] summary::after{content:"–"}
+.secret{width:100%;min-height:200px;border-radius:28px;background:var(--dark);color:#fff;padding:22px;display:grid;place-items:center;align-content:center;gap:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;box-shadow:inset 0 0 0 2px #ffffff30}
+.secret svg{width:96px;height:96px}.secret .w{font-weight:900;font-size:clamp(32px,10vw,50px);line-height:1.05;overflow-wrap:anywhere}
+.secret.open{background:#fff;color:#241438}.secret.open.imp{background:var(--red);color:#fff}.secret.mini{min-height:72px;padding:12px}.secret.mini svg{display:none}.secret.mini .w{font-size:28px}
+.turn{display:grid;justify-items:center;gap:8px;text-align:center}.turn svg{width:130px;height:130px}
+.clock{font-weight:900;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}.clock.low{color:var(--red);background:#fff;border-radius:14px;padding:4px 14px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.list li{display:flex;align-items:center;gap:10px}.list svg{width:38px;height:38px;flex:none}.list .grow{flex:1;overflow-wrap:anywhere}.list b.v{font-size:19px;overflow-wrap:anywhere;text-align:right}
+.done{opacity:.55}.now{font-weight:900}
+.reveal{margin:0 calc(50% - 50vw);background:var(--red);color:#fff;padding:26px 18px;display:grid;justify-items:center;gap:10px;text-align:center}.reveal.good{background:var(--dark)}.reveal svg{width:120px;height:120px}.reveal .fs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.word{font-weight:900;font-size:40px;line-height:1.05;overflow-wrap:anywhere}
+.pt{background:var(--red);color:#fff;border-radius:10px;padding:2px 8px;font-size:15px;font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));margin:auto;max-width:480px;background:var(--dark);color:#fff;border:2px solid #fff;border-radius:16px;padding:14px 18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}#toast.on{opacity:1}
+.home{display:grid;gap:22px;align-items:center;flex:1}.cast{width:100%;display:block}.qr{background:#fff;border-radius:18px;padding:12px;width:min(230px,100%);margin:auto}.qr svg{display:block;width:100%;height:auto}
+.code{font-weight:900;font-size:50px;letter-spacing:.12em;line-height:1;margin-right:-.12em}.link{overflow-wrap:anywhere;font-size:15px}
+@media(min-width:760px){.wide .home{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="app"></main><div id="toast" role="status" aria-live="polite"></div>
+<script src="/qrcode.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),app=$('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem('imp_'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('imp_'+k):localStorage.setItem('imp_'+k,v)}catch{}}};
+const mem={};
+let S=null,sess=null,info={},screen='home',held=false,pick=null,pickStep='',busy=false,until=0,lost=0,gone=false,lastStep='',saved=null;
+try{sess=JSON.parse(store.get('sess')||'null')}catch{}
+try{saved=JSON.parse(store.get('settings')||'null')}catch{}
+let custom=saved?.custom||[];
+const urlCode=(new URLSearchParams(location.search).get('s')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+if(urlCode){screen='join';if(sess&&sess.code!==urlCode)sess=null}
+
+// Personaggi: forma, colore, occhi e bocca cambiano con il numero del giocatore.
+const COL=['#ff7a45','#2f9bff','#35b56a','#b45cff','#ff5fa2','#12b5b0','#f2f2f2','#a4683c','#8bc926','#6a70ff','#ffb01f','#9aa3b2'];
+const SH=['M50 6C78 6 94 26 94 52S78 95 50 95 6 78 6 52 22 6 50 6Z','M24 8H76Q93 8 93 26V76Q93 94 76 94H24Q7 94 7 76V26Q7 8 24 8Z','M50 4Q64 4 74 26 97 72 91 84 85 95 50 95T9 84Q3 72 26 26 36 4 50 4Z','M28 10Q50 -2 72 10 96 20 94 50T72 90Q50 102 28 90 4 80 6 50T28 10Z','M50 14Q58 2 76 8 97 18 93 48 88 95 50 95T7 48Q3 18 24 8 42 2 50 14Z'];
+const MO=['M36 68Q50 82 64 68','M38 71H62','M34 66Q50 90 66 66Z','M44 70a6 6 0 1 0 12 0a6 6 0 1 0-12 0','M38 73Q52 74 62 65'];
+function face(n,mask){
+  const c=COL[n%12],s=SH[(n+(n/12|0))%5],m=(n*3+(n/5|0))%5,e=n%3,id='c'+n+(mask?'m':'')+Math.random().toString(36).slice(2,6);
+  const eye=x=>e==1?`<circle cx="${x}" cy="46" r="10" fill="#fff"/><circle cx="${x+2}" cy="47" r="5" fill="#241438"/>`:e==2?`<ellipse cx="${x}" cy="46" rx="5" ry="8" fill="#241438"/><circle cx="${x+1.5}" cy="43" r="2" fill="#fff"/>`:`<circle cx="${x}" cy="46" r="6" fill="#241438"/><circle cx="${x+2}" cy="44" r="2" fill="#fff"/>`;
+  const eyes=mask?`<path d="M8 36Q50 22 92 36 96 62 70 63 55 63 50 51 45 63 30 63 4 62 8 36Z" fill="#241438"/><ellipse cx="32" cy="47" rx="10" ry="7" fill="#fff"/><ellipse cx="68" cy="47" rx="10" ry="7" fill="#fff"/><circle cx="36" cy="47" r="4.5" fill="#241438"/><circle cx="72" cy="47" r="4.5" fill="#241438"/>`:eye(34)+eye(66);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><clipPath id="${id}"><path d="${s}"/></clipPath><path d="${s}" fill="${c}"/><g clip-path="url(#${id})"><path d="M100 0V100H20Q88 88 82 0Z" fill="#241438" opacity=".16"/><ellipse cx="28" cy="17" rx="15" ry="6" fill="#fff" opacity=".45" transform="rotate(-24 28 17)"/></g>${eyes}<path d="${mask?MO[4]:MO[m]}" fill="${!mask&&(m==2||m==3)?'#241438':'none'}" stroke="#241438" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+const inner=(n,m)=>face(n,m).replace('<svg ','<svg width="100" height="100" ');
+const cast=()=>`<svg class="cast" viewBox="0 0 420 215" role="img" aria-label="Un gruppo di personaggi: uno porta una maschera"><ellipse cx="210" cy="200" rx="200" ry="13" fill="#241438" opacity=".22"/>
+${[[9,8,88,.95],[4,318,86,.95],[1,68,58,1.15],[7,246,60,1.15]].map(([n,x,y,k])=>`<g transform="translate(${x} ${y+4}) scale(${k})">${inner(n)}</g>`).join('')}<g transform="translate(135 40) scale(1.55)">${inner(0,true)}</g></svg>`;
+
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+async function api(p,b){let r;try{r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined})}catch{throw Error('Collegamento assente. Riprova.')}
+  let j;try{j=await r.json()}catch{throw Object.assign(Error('Il gioco non risponde. Riprova.'),{net:true})}if(!r.ok)throw Object.assign(Error(j.error||'Errore'),{game:r.status===400});return j}
+const act=async(type,x={})=>{if(!sess)return;try{await api('act',{...sess,type,...x});await poll()}catch(e){toast(e.message)}};
+
+let polling=null;
+async function poll(){
+  while(polling)await polling;if(!sess)return;
+  polling=(async()=>{const mine=sess;try{const j=await api('state',{...mine,v:S?.v||0});if(sess!==mine)return;if(lost>=3&&S)setTimeout(render);lost=0;if(!j.same){S=j;until=j.r?.left!=null?Date.now()+j.r.left:0;
+    if(j.step!==lastStep){lastStep=j.step;held=false;pick=null;scrollTo(0,0);if(j.phase==='clues'&&j.r.turn===j.me&&navigator.vibrate)try{navigator.vibrate(200)}catch{}}render()}}
+  catch(e){if(e.game){sess=null;S=null;store.set('sess',null);screen=urlCode?'join':'home';render();toast(e.message)}else if(++lost===3)render()}})();
+  await polling;polling=null}
+setInterval(()=>{if(sess&&!document.hidden)poll()},1000);
+let wl;const wake=async()=>{try{if(sess&&!document.hidden)wl=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();wake()}else{setHeld(false)}});
+setInterval(()=>{const c=$('clock');if(c&&until){const s=Math.max(0,Math.ceil((until-Date.now())/1000));c.textContent=s;c.classList.toggle('low',s<=10)}},200);
+
+const P=id=>S.players.find(p=>p.id===id)||{id,name:'(uscito)',look:11,score:0};
+const host=()=>S.host===S.me;
+const share=()=>(/^(localhost|127\.|\[::1)/.test(location.hostname)?(info.url||(info.status!=='attesa'&&info.lan)||''):location.origin);
+const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();return `<div class="qr" role="img" aria-label="Codice QR per entrare">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div>`}catch{return ''}};
+const top=()=>`<div class="top"><span>Stanza ${esc(S.code)}</span><span>${S.round?'Round '+S.round:''}</span><button class="txt" data-a="leave">Esci</button></div>${lost>=3?'<p class="panel mid">Collegamento perso, sto riprovando…</p>':''}`;
+const plural=(n,a,b)=>n===1?a:n+' '+b;
+
+function vHome(){
+  const local=/^(localhost|127\.)/.test(location.hostname),u=info.url;
+  const side=local?`<section class="panel mid">${u?`<h3>Aprite il gioco sul telefono</h3>${qr(u)}<p class="link">${esc(u)}</p><p class="small">Il link funziona su qualsiasi rete. Ognuno gioca dal proprio telefono.</p>`:info.status==='attesa'?`<h3>Sto creando il link per i telefoni…</h3><p class="small">La prima volta può volerci un minuto.</p>`:`<h3>Link per internet non disponibile</h3><p class="small">Sullo stesso Wi-Fi potete usare questo indirizzo:</p>${info.lan?qr(info.lan)+`<p class="link">${esc(info.lan)}</p>`:''}`}</section>`:'';
+  app.className=local?'wide':'';
+  return `<div class="home"><div style="display:grid;gap:20px"><h1>Impostore</h1>${cast()}<p>Tutti vedono la parola segreta, tranne uno. Scoprite chi sta bluffando.</p>
+  <form id="fc" style="display:grid;gap:12px"><label class="f" for="name">Il tuo nome<input type="text" id="name" maxlength="16" autocomplete="off" value="${esc(mem.name??store.get('name')??'')}"></label><button class="go">Crea una stanza</button></form><button class="alt" data-a="tojoin">Entra con un codice</button></div>${side}</div>`}
+function vJoin(){app.className='';return `<div class="home"><div style="display:grid;gap:20px"><h1>Impostore</h1>${cast()}
+  <form id="fj" style="display:grid;gap:14px"><label class="f" for="code">Codice della stanza<input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;font-weight:900;letter-spacing:.2em" value="${esc(mem.code??urlCode)}"></label><label class="f" for="name">Il tuo nome<input type="text" id="name" maxlength="16" autocomplete="off" value="${esc(mem.name??store.get('name')??'')}"></label><button class="go">Entra</button></form><button class="txt" data-a="tohome">Crea invece una stanza nuova</button></div></div>`}
+
+const people=(f=()=>'',x=()=>'')=>`<div class="people">${S.players.map(p=>`<div class="who ${p.on?'':'off'}">${face(p.look)}<span>${esc(p.name)}</span><small>${f(p)}</small>${x(p)}</div>`).join('')}</div>`;
+const sw=(k,t,d)=>`<button class="sw ${S.settings[k]?'on':''}" role="switch" aria-checked="${!!S.settings[k]}" id="sw_${k}" data-set="${k}"><span><b>${t}</b><span class="small">${d}</span></span><i></i></button>`;
+const seg=(k,o,lab)=>`<div class="seg" role="group" aria-label="${lab}">${o.map(([v,t])=>`<button class="${S.settings[k]===v?'on':''}" aria-pressed="${S.settings[k]===v}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const summary=()=>{const s=S.settings,e=[s.guess&&'l\'impostore scoperto può indovinare',s.hint&&'indizio di categoria',s.multi&&'più impostori',s.timer&&s.secs+' secondi a turno'].filter(Boolean);
+  return `<p>${s.mode==='voce'?'<b>Dal vivo:</b> le parole si dicono a voce.':'<b>A distanza:</b> le parole si scrivono nell\'app.'} ${s.giri===1?'Un giro':s.giri+' giri'} di parole. ${e.length?'Regole extra: '+e.join(', ')+'.':'Partita normale, senza regole extra.'}</p>`};
+function vLobby(){
+  const s=S.settings,n=S.players.filter(p=>p.on).length,base=share(),link=base?base+'/?s='+S.code:'',h=host(),el=Math.min(s.nImp,S.maxImp);
+  return top()+(S.note?`<p class="panel">${esc(S.note)}</p>`:'')+`<section class="panel mid"><p>Codice della stanza</p><div class="code">${esc(S.code)}</div>${link?qr(link)+`<button class="alt" style="background:var(--soft)" data-a="share">Invita con un link</button>`:'<p class="small">Sto creando il link per i telefoni…</p>'}</section>
+  <section class="panel"><h3>${n===1?'1 giocatore':n+' giocatori'}</h3>${people(p=>!p.on?'non collegato':p.id===S.host?'guida la stanza':p.score?p.score+' pt':'',p=>h&&p.id!==S.me?`<button class="x" data-a="kick" data-id="${p.id}" aria-label="Togli ${esc(p.name)}">×</button>`:'')}</section>`+
+  (h?`<section class="panel"><h3>Come giocate?</h3>${seg('mode',[['voce','Dal vivo'],['scritta','A distanza']],'Modalità')}<p class="small">${s.mode==='voce'?'Ognuno dice la sua parola a voce. L\'app mostra di chi è il turno.':'Ognuno scrive la sua parola e tutti la leggono sullo schermo.'}</p><h3>Giri di parole</h3>${seg('giri',[[1,'1'],[2,'2'],[3,'3']],'Giri')}</section>
+  <section class="panel"><div><h3>Regole extra</h3><p class="small">Lasciale spente per la partita normale.</p></div>${sw('guess','L\'impostore può indovinare','Se viene scoperto, prova a dire la parola per 1 punto.')}${sw('hint','Indizio di categoria','L\'impostore vede la categoria, per esempio "Luoghi".')}${sw('multi','Più impostori','Nessuno di loro sa chi sono gli altri.')}${s.multi?`<div class="row"><button class="alt" style="background:var(--soft);width:56px" data-a="imp" data-d="-1" aria-label="Meno">–</button><b class="grow mid">${el===1?'1 impostore':el+' impostori'}${S.maxImp<2?'<br><span class="small">Per averne 2 servono 5 giocatori</span>':''}</b><button class="alt" style="background:var(--soft);width:56px" data-a="imp" data-d="1" aria-label="Più">+</button></div>`:''}${sw('timer','Tempo per ogni turno','Se scade, si passa al prossimo.')}${s.timer?seg('secs',[[20,'20 s'],[45,'45 s'],[90,'90 s']],'Secondi'):''}</section>
+  <section class="panel"><details id="dw"><summary>Parole</summary><div style="display:grid;gap:14px;padding-top:8px"><div class="chips">${S.cats.map((c,i)=>`<button class="${s.cats.includes(c)?'on':''}" aria-pressed="${s.cats.includes(c)}" data-cat="${i}">${esc(c)}</button>`).join('')}</div><label class="f" for="cw">Le vostre parole, una per riga<textarea id="cw" maxlength="20000">${esc(custom.join('\n'))}</textarea></label><button class="alt" style="background:var(--soft)" data-a="words">Salva le vostre parole</button>${s.nCustom?sw('useCustom','Usa le vostre parole ('+s.nCustom+')','Si aggiungono alle categorie accese.'):''}</div></details></section>
+  <button class="go" data-a="start" ${n<3?'disabled':''}>${n<3?'Servono almeno 3 giocatori':'Inizia'}</button>${S.players.some(p=>p.score)?'<button class="txt" data-a="reset">Azzera i punteggi</button>':''}`
+  :`<section class="panel">${summary()}</section><p class="mid">Aspettiamo che ${esc(P(S.host).name)} faccia partire il gioco.</p>`)}
+
+function secret(mini){const r=S.r.role;if(!r)return '<p class="panel mid">Sei entrato a round iniziato: giochi dal prossimo.</p>';
+  const body=!held?(mini?'Tieni premuto per rivedere la carta':`${face(P(S.me).look)}<b>Tieni premuto per guardare</b><span class="small">Copri lo schermo: è solo per te</span>`):r.imp?`<span>${S.r.nImp>1?'Sei uno degli impostori':'Sei tu'}</span><span class="w">Impostore</span><span>${r.hint?'Categoria: '+esc(r.hint):'Ascolta gli altri e non farti scoprire'}</span>`:`<span>La parola è</span><span class="w">${esc(r.word)}</span>`;
+  return `<button class="secret ${mini?'mini':''} ${held?'open':''} ${held&&r.imp?'imp':''}" id="secret">${body}</button>`}
+function vReveal(){const r=S.r,ok=r.ready.includes(S.me),miss=r.order.filter(i=>!r.ready.includes(i));
+  return top()+`<h2>Guarda la tua carta</h2><p>${r.nImp>1?`Tra voi ci sono ${r.nImp} impostori.`:'Uno di voi è l\'impostore.'}</p>${secret()}`+(r.in&&!ok?`<button class="go" data-a="ready" id="rd" ${mem.seen===S.round?'':'disabled'}>Ho visto, sono pronto</button>`:`<p class="mid">Mancano: ${miss.map(i=>esc(P(i).name)).join(', ')}</p>`)+(host()&&(ok||!r.in)?'<button class="txt" data-a="force">Inizia senza aspettare</button>':'')}
+function clueList(){const r=S.r;let h='';for(let g=1;g<=r.giri;g++){const c=r.clues.filter(x=>x.giro===g);if(!c.length&&g!==r.giro)continue;
+  const rows=c.map(x=>`<li class="${r.mode==='voce'?'done':''}">${face(P(x.id).look)}<span class="grow">${esc(P(x.id).name)}</span><b class="v">${x.text?esc(x.text):x.text===''?'<span class="small">saltato</span>':'✓'}</b></li>`).join('');
+  const rest=S.phase==='clues'&&g===r.giro?r.order.slice(r.order.indexOf(r.turn)).map((i,k)=>`<li class="${k?'':'now'}">${face(P(i).look)}<span class="grow">${esc(P(i).name)}${P(i).on===false?' (non collegato)':''}</span>${k?'':'<span class="pt">tocca ora</span>'}</li>`).join(''):'';
+  if(rows||rest)h+=`<section class="panel">${r.giri>1?`<h3>Giro ${g} di ${r.giri}</h3>`:''}<ul class="list">${rows+rest}</ul></section>`}return h}
+function vClues(){const r=S.r,me=r.turn===S.me,p=P(r.turn),voce=r.mode==='voce',clock=until?'<div class="clock" id="clock"></div>':'';
+  return top()+`<div class="turn">${face(p.look)}<h2>${me?'Tocca a te':'Tocca a '+esc(p.name)}</h2>${clock}${me?`<p>${voce?'Di\' ad alta voce una parola legata a quella segreta.':'Scrivi una parola legata a quella segreta.'}</p>`:''}</div>`+
+  (me?(voce?'<button class="go" data-a="say">Ho detto la mia parola</button>':`<form id="fs" style="display:grid;gap:12px"><input type="text" id="clue" maxlength="30" autocomplete="off" aria-label="La tua parola" placeholder="Una parola sola"><p class="small mid" id="warn" hidden>Attenzione: è proprio la parola segreta!</p><button class="go">Invia</button></form>`):'')+
+  secret(true)+clueList()+(host()&&!me?`<button class="txt" data-a="force">${voce?'Passa al prossimo':'Salta '+esc(p.name)}</button>`:'')}
+function vVote(){const r=S.r,cand=r.cands||r.order,miss=r.order.filter(i=>!r.voted.includes(i)),k=pick||r.myVote,out=r.cands&&!cand.some(i=>i!==S.me);
+  return top()+`<h2>${r.cands?'Pareggio! Si rivota':r.nImp>1?'Chi è un impostore?':'Chi è l\'impostore?'}</h2><p>${r.cands?'Scegli solo tra questi giocatori. Se è ancora pari, vince l\'impostore.':'Parlatene, poi votate. Il voto resta segreto fino alla fine.'}</p>`+
+  (r.in&&!out?`<div class="people" style="grid-template-columns:repeat(auto-fill,minmax(98px,1fr))">${cand.filter(i=>i!==S.me).map(i=>`<button class="who ${k===i?'on':''}" aria-pressed="${k===i}" data-vote="${i}">${face(P(i).look)}<span>${esc(P(i).name)}</span></button>`).join('')}</div><button class="go" data-a="vote" ${!pick||pick===r.myVote?'disabled':''}>${r.myVote?(pick&&pick!==r.myVote?'Cambia voto':'Hai votato '+esc(P(r.myVote).name)):'Conferma il voto'}</button>`:secret())+
+  `<p class="mid">${miss.length?`Mancano ${plural(miss.length,'1 voto','voti')}: ${miss.map(i=>esc(P(i).name)).join(', ')}`:''}</p>`+(r.mode==='scritta'?clueList():'')+secret(true)+(host()&&r.voted.length&&(r.myVote||!r.in)?'<button class="txt" data-a="force">Chiudi il voto adesso</button>':'')}
+function vGuess(){const c=P(S.r.caught),me=c.id===S.me;return top()+`<div class="reveal">${face(c.look,true)}<h2>${me?'Ti hanno scoperto!':esc(c.name)+' era un impostore!'}</h2><p>${me?'Ultima occasione: qual era la parola?':'Ora può provare a indovinare la parola.'}</p></div>`+(until?'<div class="mid"><span class="clock" id="clock"></span></div>':'')+(me?'<form id="fg" style="display:grid;gap:12px"><input type="text" id="gw" maxlength="40" autocomplete="off" aria-label="La parola segreta" placeholder="La parola segreta"><button class="go">Provo questa</button></form>':'')+(S.r.mode==='scritta'?clueList():'')+(host()&&!me?'<button class="txt" data-a="force">Vai avanti senza risposta</button>':'')}
+function vResult(){const r=S.r,q=r.result,one=q.imp.length===1,names=q.imp.map(i=>esc(P(i).name)).join(' e ');
+  const rank=[...S.players].sort((a,b)=>b.score-a.score);
+  const why=q.caught?(one?'Trovato! Tutti gli altri prendono 1 punto.':`${esc(P(q.caught).name)} è stato scoperto: tutti gli altri prendono 1 punto.`):`${q.tie?'Ancora pareggio':'Avete accusato '+esc(P(q.voted[0]).name)}: ${one?'l\'impostore prende 2 punti':'gli impostori prendono 2 punti ciascuno'}.`;
+  return top()+`<div class="reveal ${q.caught?'good':''}"><div class="fs">${q.imp.map(i=>face(P(i).look,true)).join('')}</div><h2>${one?'L\'impostore era '+names:'Gli impostori erano '+names}</h2><p>${why}</p>${q.guess?`<p>${q.guess.ok?'Ha indovinato la parola: 1 punto in più.':q.guess.text?`Ha provato con "${esc(q.guess.text)}", sbagliato.`:'Non ha provato a indovinare.'}</p>`:''}</div>
+  <div class="mid"><p>La parola era</p><div class="word">${esc(q.word)}</div></div>
+  <section class="panel"><h3>Classifica</h3><ul class="list">${rank.map(p=>`<li>${face(p.look,q.imp.includes(p.id))}<span class="grow">${esc(p.name)}</span>${q.gain[p.id]?`<span class="pt">+${q.gain[p.id]}</span>`:''}<b class="v">${p.score}</b></li>`).join('')}</ul></section>
+  <section class="panel"><h3>Chi ha votato chi</h3><ul class="list">${r.order.map(i=>`<li>${face(P(i).look)}<span class="grow">${esc(P(i).name)}</span><b class="v">${q.votes[i]?esc(P(q.votes[i]).name):'<span class="small">non ha votato</span>'}</b></li>`).join('')}</ul></section>${r.mode==='scritta'?clueList():''}`+
+  (host()?'<button class="go" data-a="start">Prossimo round</button><button class="alt" data-a="lobby">Cambia regole o parole</button>':`<p class="mid">${esc(P(S.host).name)} può far partire il prossimo round.</p>`)}
+
+let first=true;
+function render(){
+  const f=document.activeElement,keep={};app.querySelectorAll('input,textarea').forEach(e=>keep[e.id]=[e.value,e===f?e.selectionStart:null]);const fid=f?.id,open=$('dw')?.open;
+  app.className='';
+  app.innerHTML=!sess?(screen==='join'?vJoin():vHome()):!S?'<p class="mid">Mi collego…</p>':({lobby:vLobby,reveal:vReveal,clues:vClues,vote:vVote,guess:vGuess,result:vResult})[S.phase]();
+  if(open&&$('dw'))$('dw').open=true;
+  for(const k in keep){const e=$(k);if(e){e.value=keep[k][0];if(keep[k][1]!=null){e.focus({preventScroll:true});try{e.setSelectionRange(keep[k][1],keep[k][1])}catch{}}}}
+  if(fid&&$(fid)&&document.activeElement!==$(fid))$(fid).focus({preventScroll:true});
+  if(first&&urlCode&&$('name'))first=false;
+}
+function setHeld(v){if(v===held||!S?.r?.role)return;held=v;if(v)mem.seen=S.round;const e=$('secret');if(!e)return;const t=document.createElement('div');t.innerHTML=secret(e.classList.contains('mini'));e.className=t.firstChild.className;e.innerHTML=t.firstChild.innerHTML;if(!v&&$('rd'))$('rd').disabled=false}
+app.addEventListener('pointerdown',e=>{if(e.target.closest('#secret')){e.preventDefault();setHeld(true)}});
+for(const k of['pointerup','pointercancel','blur'])addEventListener(k,()=>setHeld(false));
+app.addEventListener('contextmenu',e=>{if(e.target.closest('#secret'))e.preventDefault()});
+app.addEventListener('keydown',e=>{if(e.target.id==='secret'&&(e.key===' '||e.key==='Enter')){e.preventDefault();setHeld(true)}});app.addEventListener('keyup',e=>{if(e.target.id==='secret')setHeld(false)});
+
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+app.addEventListener('input',e=>{if(['name','code'].includes(e.target.id))mem[e.target.id]=e.target.value;if(e.target.id==='clue')$('warn').hidden=S.r.role.imp||norm(e.target.value)!==norm(S.r.role.word)});
+async function enter(path,b){if(busy)return;busy=true;try{const j=await api(path,b);sess=j;S=null;lastStep='';delete mem.seen;store.set('sess',JSON.stringify(j));store.set('name',b.name);wake();await poll()}catch(e){toast(e.message)}busy=false}
+const setS=o=>{saved={...S.settings,...o,custom};delete saved.nCustom;store.set('settings',JSON.stringify(saved));return act('settings',{settings:o})};
+app.addEventListener('submit',async e=>{e.preventDefault();const id=e.target.id,name=$('name')?.value.trim();
+  if(id==='fc')enter('create',{name,settings:saved||undefined});
+  if(id==='fj')enter('join',{name,code:$('code').value.trim()});
+  if(id==='fs')act('say',{text:$('clue').value.trim(),step:S.step});
+  if(id==='fg')act('guess',{text:$('gw').value})});
+// Conferma con un secondo tocco, al posto delle finestre del browser.
+let sure='',st;const twice=(k,m)=>{if(sure===k){sure='';return true}sure=k;clearTimeout(st);st=setTimeout(()=>sure='',3200);toast(m);return false};
+app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.set)return setS({[d.set]:!S.settings[d.set]});
+  if(d.k)return setS({[d.k]:d.k==='mode'?d.v:+d.v});
+  if(d.cat){const c=S.cats[+d.cat],l=S.settings.cats;return setS({cats:l.includes(c)?l.filter(x=>x!==c):[...l,c]})}
+  if(d.vote){pick=d.vote;return render()}
+  switch(d.a){
+    case'tojoin':screen='join';render();break;case'tohome':screen='home';render();break;
+    case'leave':if(!twice('leave','Tocca di nuovo per uscire dalla stanza.'))break;try{await api('act',{...sess,type:'leave'})}catch{}sess=null;S=null;store.set('sess',null);screen='home';render();break;
+    case'kick':if(twice('k'+d.id,'Tocca di nuovo per togliere '+P(d.id).name+'.'))act('kick',{id:d.id});break;
+    case'reset':if(twice('reset','Tocca di nuovo per azzerare i punteggi.'))act('reset');break;
+    case'share':{const u=share()+'/?s='+S.code;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Impostore',text:'Entra nella partita a Impostore! Codice '+S.code,url:u});break}catch(x){if(x.name==='AbortError')break}}try{await navigator.clipboard.writeText(u);toast('Link copiato: incollalo nella chat del gruppo.')}catch{toast(u)}break}
+    case'imp':setS({nImp:Math.max(2,Math.min(Math.max(2,S.maxImp),Math.min(S.settings.nImp,Math.max(2,S.maxImp))+ +d.d))});break;
+    case'words':custom=$('cw').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,500);await setS({custom,useCustom:custom.length>0});toast(custom.length?'Parole salvate.':'Elenco svuotato.');break;
+    case'say':act('say',{step:S.step});break;case'force':act('force',{step:S.step});break;
+    case'vote':act('vote',{id:pick,re:!!S.r.cands,step:S.step});break;
+    case'start':act('start',{step:S.step});break;
+    case'ready':case'lobby':act(d.a);break}});
+async function getInfo(){const was=info.url+info.status;try{info=await api('info')}catch{}if(was!==info.url+info.status&&(!sess||S?.phase==='lobby'))render();if(info.status!=='pronto'&&info.status!=='locale')setTimeout(getInfo,2000)}
+render();if(sess){poll();wake()}if(/^(localhost|127\.)/.test(location.hostname))getInfo();
+}
+</script></body></html>
