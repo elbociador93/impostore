@@ -52,10 +52,37 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 #toast{position:fixed;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));margin:auto;max-width:480px;background:var(--dark);color:#fff;border:2px solid #fff;border-radius:16px;padding:14px 18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}#toast.on{opacity:1}
 .home{display:grid;gap:22px;align-items:center;flex:1}.cast{width:100%;display:block}.qr{background:#fff;border-radius:18px;padding:12px;width:min(230px,100%);margin:auto}.qr svg{display:block;width:100%;height:auto}
 .code{font-weight:900;font-size:50px;letter-spacing:.12em;line-height:1;margin-right:-.12em}.link{overflow-wrap:anywhere;font-size:15px}
+.i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--card);font:900 22px/1 Georgia,serif;font-style:italic}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}.top>.row{gap:4px}
+dialog{border:0;padding:0;width:min(560px,100% - 24px);max-height:min(860px,100% - 24px);border-radius:26px;background:var(--card);color:var(--ink);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#120a1ecc}
+.rh,.rf{flex:none;padding:14px 18px}.rh{display:flex;justify-content:space-between;align-items:center}.rh button{width:44px;font-size:30px;line-height:1}
+.rb{overflow-y:auto;overscroll-behavior:contain;padding:0 18px 8px;display:grid;gap:18px}.rb h3{margin-bottom:4px}.rb p,.rb li{font-weight:400}.rb ol,.rb ul{margin:0;padding-left:22px;display:grid;gap:6px}
+.pts{display:grid;gap:8px}.pts div{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:16px;padding:10px 14px}.pts b{flex:none;font-weight:900;font-size:26px;min-width:40px}
+#rnow{background:var(--red);color:#fff;font-weight:700;padding:10px 18px;text-align:center}
 @media(min-width:760px){.wide .home{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="app"></main><div id="toast" role="status" aria-live="polite"></div>
+<dialog id="rules" aria-labelledby="rt"><div class="rh"><h2 id="rt">Come si gioca</h2><button data-close aria-label="Chiudi le regole">×</button></div>
+<div id="rnow" role="status" hidden></div>
+<div class="rb" tabindex="0" id="rbody">
+<section><h3>Lo scopo</h3><p>Tutti vedono la stessa parola segreta, tranne l'impostore. Gli altri devono scoprirlo; lui deve confondersi tra loro.</p></section>
+<section><h3>Un round</h3><ol>
+<li>Tieni premuta la tua carta per leggerla, senza farla vedere. Servono almeno 3 giocatori.</li>
+<li>A turno, ognuno dice una parola legata a quella segreta. L'ordine è casuale, ma l'impostore non è mai il primo.</li>
+<li>L'impostore ascolta gli altri e prova a dire una parola che non lo tradisca.</li>
+<li>Alla fine parlatene e votate chi secondo voi è l'impostore. Non puoi votare te stesso e i voti si vedono solo alla fine.</li></ol></section>
+<section><h3>I punti</h3><div class="pts"><div><b>+1</b><span>a tutti gli altri, se il più votato è l'impostore</span></div><div><b>+2</b><span>all'impostore, se non viene scoperto</span></div></div></section>
+<section><h3>Se c'è un pareggio</h3><p>Si rivota solo tra i giocatori in parità. Se è ancora pari, vince l'impostore.</p></section>
+<section><h3>Le due modalità</h3><ul><li><b>Dal vivo:</b> dici la parola a voce e poi tocchi il pulsante per passare il turno.</li><li><b>A distanza:</b> scrivi una parola sola, che nessuno abbia già usato. La leggono tutti.</li></ul></section>
+<section><h3>Regole extra</h3><p>Le sceglie chi crea la stanza. Se sono tutte spente, è la partita normale.</p><ul style="margin-top:8px">
+<li data-rule="guess"><b>L'impostore può indovinare:</b> se viene scoperto, prova a dire la parola segreta. Se ci riesce prende 1 punto; gli altri tengono il loro.</li>
+<li data-rule="hint"><b>Indizio di categoria:</b> l'impostore vede la categoria della parola, per esempio "Luoghi".</li>
+<li data-rule="multi"><b>Più impostori:</b> non sanno chi sono gli altri. Basta scoprirne uno e tutti i non impostori prendono 1 punto; se sbagliate, ogni impostore ne prende 2.</li>
+<li data-rule="timer"><b>Tempo per ogni turno:</b> se scade, si passa al prossimo.</li></ul></section>
+<section><h3>Un consiglio</h3><p>Non dire una parola troppo ovvia: aiuti l'impostore. Ma se è troppo strana, sospetteranno di te.</p></section></div>
+<div class="rf"><button class="go" data-close id="rclose">Ho capito</button></div></dialog>
 <script src="/qrcode.js"></script>
 <script>
 {
@@ -84,6 +111,7 @@ const inner=(n,m)=>face(n,m).replace('<svg ','<svg width="100" height="100" ');
 const cast=()=>`<svg class="cast" viewBox="0 0 420 215" role="img" aria-label="Un gruppo di personaggi: uno porta una maschera"><ellipse cx="210" cy="200" rx="200" ry="13" fill="#241438" opacity=".22"/>
 ${[[9,8,88,.95],[4,318,86,.95],[1,68,58,1.15],[7,246,60,1.15]].map(([n,x,y,k])=>`<g transform="translate(${x} ${y+4}) scale(${k})">${inner(n)}</g>`).join('')}<g transform="translate(135 40) scale(1.55)">${inner(0,true)}</g></svg>`;
 
+const INFO='<button class="i" id="info" data-a="rules" aria-label="Regole del gioco">i</button>';
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
 async function api(p,b){let r;try{r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined})}catch{throw Error('Collegamento assente. Riprova.')}
   let j;try{j=await r.json()}catch{throw Object.assign(Error('Il gioco non risponde. Riprova.'),{net:true})}if(!r.ok)throw Object.assign(Error(j.error||'Errore'),{game:r.status===400});return j}
@@ -105,16 +133,16 @@ const P=id=>S.players.find(p=>p.id===id)||{id,name:'(uscito)',look:11,score:0};
 const host=()=>S.host===S.me;
 const share=()=>(/^(localhost|127\.|\[::1)/.test(location.hostname)?(info.url||(info.status!=='attesa'&&info.lan)||''):location.origin);
 const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();return `<div class="qr" role="img" aria-label="Codice QR per entrare">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div>`}catch{return ''}};
-const top=()=>`<div class="top"><span>Stanza ${esc(S.code)}</span><span>${S.round?'Round '+S.round:''}</span><button class="txt" data-a="leave">Esci</button></div>${lost>=3?'<p class="panel mid">Collegamento perso, sto riprovando…</p>':''}`;
+const top=()=>`<div class="top"><span>Stanza ${esc(S.code)}</span><span>${S.round?'Round '+S.round:''}</span><span class="row">${INFO}<button class="txt" data-a="leave">Esci</button></span></div>${lost>=3?'<p class="panel mid">Collegamento perso, sto riprovando…</p>':''}`;
 const plural=(n,a,b)=>n===1?a:n+' '+b;
 
 function vHome(){
   const local=/^(localhost|127\.)/.test(location.hostname),u=info.url;
   const side=local?`<section class="panel mid">${u?`<h3>Aprite il gioco sul telefono</h3>${qr(u)}<p class="link">${esc(u)}</p><p class="small">Il link funziona su qualsiasi rete. Ognuno gioca dal proprio telefono.</p>`:info.status==='attesa'?`<h3>Sto creando il link per i telefoni…</h3><p class="small">La prima volta può volerci un minuto.</p>`:`<h3>Link per internet non disponibile</h3><p class="small">Sullo stesso Wi-Fi potete usare questo indirizzo:</p>${info.lan?qr(info.lan)+`<p class="link">${esc(info.lan)}</p>`:''}`}</section>`:'';
   app.className=local?'wide':'';
-  return `<div class="home"><div style="display:grid;gap:20px"><h1>Impostore</h1>${cast()}<p>Tutti vedono la parola segreta, tranne uno. Scoprite chi sta bluffando.</p>
+  return `<div class="home"><div style="display:grid;gap:20px"><div class="head"><h1>Impostore</h1>${INFO}</div>${cast()}<p>Tutti vedono la parola segreta, tranne uno. Scoprite chi sta bluffando.</p>
   <form id="fc" style="display:grid;gap:12px"><label class="f" for="name">Il tuo nome<input type="text" id="name" maxlength="16" autocomplete="off" value="${esc(mem.name??store.get('name')??'')}"></label><button class="go">Crea una stanza</button></form><button class="alt" data-a="tojoin">Entra con un codice</button></div>${side}</div>`}
-function vJoin(){app.className='';return `<div class="home"><div style="display:grid;gap:20px"><h1>Impostore</h1>${cast()}
+function vJoin(){app.className='';return `<div class="home"><div style="display:grid;gap:20px"><div class="head"><h1>Impostore</h1>${INFO}</div>${cast()}
   <form id="fj" style="display:grid;gap:14px"><label class="f" for="code">Codice della stanza<input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;font-weight:900;letter-spacing:.2em" value="${esc(mem.code??urlCode)}"></label><label class="f" for="name">Il tuo nome<input type="text" id="name" maxlength="16" autocomplete="off" value="${esc(mem.name??store.get('name')??'')}"></label><button class="go">Entra</button></form><button class="txt" data-a="tohome">Crea invece una stanza nuova</button></div></div>`}
 
 const people=(f=()=>'',x=()=>'')=>`<div class="people">${S.players.map(p=>`<div class="who ${p.on?'':'off'}">${face(p.look)}<span>${esc(p.name)}</span><small>${f(p)}</small>${x(p)}</div>`).join('')}</div>`;
@@ -159,6 +187,15 @@ function vResult(){const r=S.r,q=r.result,one=q.imp.length===1,names=q.imp.map(i
   <section class="panel"><h3>Chi ha votato chi</h3><ul class="list">${r.order.map(i=>`<li>${face(P(i).look)}<span class="grow">${esc(P(i).name)}</span><b class="v">${q.votes[i]?esc(P(q.votes[i]).name):'<span class="small">non ha votato</span>'}</b></li>`).join('')}</ul></section>${r.mode==='scritta'?clueList():''}`+
   (host()?'<button class="go" data-a="start">Prossimo round</button><button class="alt" data-a="lobby">Cambia regole o parole</button>':`<p class="mid">${esc(P(S.host).name)} può far partire il prossimo round.</p>`)}
 
+const R=$('rules');
+// La partita continua mentre si leggono le regole: qui si avvisa se tocca a te.
+function rulesNow(){if(!R.open)return;const g=S?.r,s=S?.settings;
+  R.querySelectorAll('[data-rule]').forEach(e=>{let t=e.querySelector('.pt');const on=!!s?.[e.dataset.rule];if(on&&!t){t=document.createElement('span');t.className='pt';t.textContent='attiva';e.append(' ',t)}else if(!on&&t)t.remove()});
+  const m=!g?.in?'':S.phase==='clues'&&g.turn===S.me?'Tocca a te!':S.phase==='vote'&&!g.myVote?'È il momento di votare':S.phase==='guess'&&g.caught===S.me?'Prova a indovinare la parola!':S.phase==='reveal'&&!g.ready.includes(S.me)?'Guarda la tua carta':'';
+  if($('rnow').textContent!==m)$('rnow').textContent=m;$('rnow').hidden=!m;$('rclose').textContent=S?.r&&S.phase!=='result'?'Continua a giocare':'Ho capito'}
+function openRules(){if(!R.open){R.showModal();$('rbody').scrollTop=0;$('rbody').focus({preventScroll:true})}rulesNow()}
+R.addEventListener('click',e=>{if(e.target===R||e.target.closest('[data-close]'))R.close()});
+R.addEventListener('close',()=>$('info')?.focus({preventScroll:true}));
 let first=true;
 function render(){
   const f=document.activeElement,keep={};app.querySelectorAll('input,textarea').forEach(e=>keep[e.id]=[e.value,e===f?e.selectionStart:null]);const fid=f?.id,open=$('dw')?.open;
@@ -166,7 +203,8 @@ function render(){
   app.innerHTML=!sess?(screen==='join'?vJoin():vHome()):!S?'<p class="mid">Mi collego…</p>':({lobby:vLobby,reveal:vReveal,clues:vClues,vote:vVote,guess:vGuess,result:vResult})[S.phase]();
   if(open&&$('dw'))$('dw').open=true;
   for(const k in keep){const e=$(k);if(e){e.value=keep[k][0];if(keep[k][1]!=null){e.focus({preventScroll:true});try{e.setSelectionRange(keep[k][1],keep[k][1])}catch{}}}}
-  if(fid&&$(fid)&&document.activeElement!==$(fid))$(fid).focus({preventScroll:true});
+  if(!$('rules').open&&fid&&$(fid)&&document.activeElement!==$(fid))$(fid).focus({preventScroll:true});
+  rulesNow();
   if(first&&urlCode&&$('name'))first=false;
 }
 function setHeld(v){if(v===held||!S?.r?.role)return;held=v;if(v)mem.seen=S.round;const e=$('secret');if(!e)return;const t=document.createElement('div');t.innerHTML=secret(e.classList.contains('mini'));e.className=t.firstChild.className;e.innerHTML=t.firstChild.innerHTML;if(!v&&$('rd'))$('rd').disabled=false}
@@ -192,6 +230,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b|
   if(d.cat){const c=S.cats[+d.cat],l=S.settings.cats;return setS({cats:l.includes(c)?l.filter(x=>x!==c):[...l,c]})}
   if(d.vote){pick=d.vote;return render()}
   switch(d.a){
+    case'rules':openRules();break;
     case'tojoin':screen='join';render();break;case'tohome':screen='home';render();break;
     case'leave':if(!twice('leave','Tocca di nuovo per uscire dalla stanza.'))break;try{await api('act',{...sess,type:'leave'})}catch{}sess=null;S=null;store.set('sess',null);screen='home';render();break;
     case'kick':if(twice('k'+d.id,'Tocca di nuovo per togliere '+P(d.id).name+'.'))act('kick',{id:d.id});break;
