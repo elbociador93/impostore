@@ -92,22 +92,31 @@ function startRound(room) {
   let free = all.filter(x => !room.used.has(x.w));
   if (!free.length) { room.used.clear(); free = all; }
   const { w, c } = pick(free); room.used.add(w);
+  const rs = s.mode === 'scritta' ? { ...s, timer: true, secs: SECS_DISTANZA } : { ...s };
   const k = s.multi ? Math.min(s.nImp, maxImp(ids.length)) : 1;
   const imp = shuffle(ids).slice(0, k);
   // L'impostore non parla mai per primo.
   const first = pick(ids.filter(i => !imp.includes(i)));
   const order = [first, ...shuffle(ids.filter(i => i !== first))];
   room.round++; room.note = ''; room.phase = 'reveal';
-  room.r = { word: w, cat: c, imp, order, s: { ...s }, ready: new Set(), giro: 1, turn: 0, clues: [], deadline: 0, votes: {}, cands: null, result: null };
+  room.r = { word: w, cat: c, imp, order, s: rs, ready: new Set(), giro: 1, turn: 0, clues: [], deadline: 0, votes: {}, cands: null, result: null };
   bump(room);
 }
 
+// A distanza ogni turno dura sempre 60 secondi, così la partita non resta ferma.
+const SECS_DISTANZA = 60;
 const setClock = r => { r.deadline = r.s.timer ? Date.now() + r.s.secs * 1000 : 0; };
 function startClues(room) { room.phase = 'clues'; setClock(room.r); bump(room); }
 function nextTurn(room, text) {
   const r = room.r;
   r.clues.push({ id: r.order[r.turn], giro: r.giro, text });
   if (++r.turn >= r.order.length) { r.turn = 0; r.giro++; }
+  // Se nessuno ha ancora scritto nulla, l'impostore non deve trovarsi a iniziare. L'ordine di chi manca
+  // si rimescola sempre, non solo quando tocca a lui: altrimenti il cambio lo farebbe scoprire.
+  if (r.s.mode === 'scritta' && !r.clues.some(c => c.text)) {
+    const rest = r.order.slice(r.turn), ok = rest.filter(i => !r.imp.includes(i));
+    if (ok.length) { const f = pick(ok); r.order = [...r.order.slice(0, r.turn), f, ...shuffle(rest.filter(i => i !== f))]; }
+  }
   if (r.giro > r.s.giri) { room.phase = 'vote'; r.deadline = 0; } else setClock(r);
   bump(room);
 }
