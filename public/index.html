@@ -70,16 +70,16 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#120
 <section><h3>Lo scopo</h3><p>Tutti vedono la stessa parola segreta, tranne l'impostore. Gli altri devono scoprirlo; lui deve confondersi tra loro.</p></section>
 <section><h3>Un round</h3><ol>
 <li>Tieni premuta la tua carta per leggerla, senza farla vedere. Servono almeno 3 giocatori.</li>
-<li>A turno, ognuno dice una parola legata a quella segreta. L'ordine è casuale, ma l'impostore non è mai il primo.</li>
+<li>A turno, ognuno dice una parola legata a quella segreta. L'ordine è casuale. Di rado può iniziare proprio l'impostore, quindi non fidatevi del primo.</li>
 <li>L'impostore ascolta gli altri e prova a dire una parola che non lo tradisca.</li>
 <li>Alla fine parlatene e votate chi secondo voi è l'impostore. Non puoi votare te stesso e i voti si vedono solo alla fine.</li></ol></section>
-<section><h3>I punti</h3><div class="pts"><div><b>+1</b><span>a tutti gli altri, se il più votato è l'impostore</span></div><div><b>+2</b><span>all'impostore, se non viene scoperto</span></div></div></section>
-<section><h3>Se c'è un pareggio</h3><p>Si rivota solo tra i giocatori in parità. Se è ancora pari, vince l'impostore.</p></section>
+<section><h3>I punti</h3><div class="pts"><div><b>+1</b><span>solo a chi ha votato l'impostore, se è lui il più votato</span></div><div><b>+2</b><span>all'impostore, se non viene scoperto</span></div></div></section>
+<section><h3>Se c'è un pareggio</h3><p>Si rivota solo tra i giocatori in parità, e per i punti conta il secondo voto. Se è ancora pari, vince l'impostore.</p></section>
 <section><h3>Le due modalità</h3><ul><li><b>Dal vivo:</b> dici la parola a voce e poi tocchi il pulsante per passare il turno.</li><li><b>A distanza:</b> scrivi una parola sola, che nessuno abbia già usato. La leggono tutti. Hai 60 secondi: se scadono perdi il turno e si passa al prossimo.</li></ul></section>
 <section><h3>Regole extra</h3><p>Le sceglie chi crea la stanza. Se sono tutte spente, è la partita normale.</p><ul style="margin-top:8px">
-<li data-rule="guess"><b>L'impostore può indovinare:</b> se viene scoperto, prova a dire la parola segreta. Se ci riesce prende 1 punto; gli altri tengono il loro.</li>
+<li data-rule="guess"><b>L'impostore può indovinare:</b> se viene scoperto, prova a dire la parola segreta. Se ci riesce prende 1 punto; chi lo ha votato tiene il suo.</li>
 <li data-rule="hint"><b>Indizio di categoria:</b> l'impostore vede la categoria della parola, per esempio "Luoghi".</li>
-<li data-rule="multi"><b>Più impostori:</b> non sanno chi sono gli altri. Basta scoprirne uno e tutti i non impostori prendono 1 punto; se sbagliate, ogni impostore ne prende 2.</li>
+<li data-rule="multi"><b>Più impostori:</b> non sanno chi sono gli altri. Basta scoprirne uno: chi ha votato uno qualsiasi degli impostori prende 1 punto. Se sbagliate, ogni impostore ne prende 2.</li>
 <li data-rule="timer"><b>Tempo per ogni turno:</b> vale dal vivo. Se scade, si passa al prossimo.</li></ul></section>
 <section><h3>Un consiglio</h3><p>Non dire una parola troppo ovvia: aiuti l'impostore. Ma se è troppo strana, sospetteranno di te.</p></section></div>
 <div class="rf"><button class="go" data-close id="rclose">Ho capito</button></div></dialog>
@@ -180,7 +180,7 @@ function vVote(){const r=S.r,cand=r.cands||r.order,miss=r.order.filter(i=>!r.vot
 function vGuess(){const c=P(S.r.caught),me=c.id===S.me;return top()+`<div class="reveal">${face(c.look,true)}<h2>${me?'Ti hanno scoperto!':esc(c.name)+' era un impostore!'}</h2><p>${me?'Ultima occasione: qual era la parola?':'Ora può provare a indovinare la parola.'}</p></div>`+(until?'<div class="mid"><span class="clock" id="clock"></span></div>':'')+(me?'<form id="fg" style="display:grid;gap:12px"><input type="text" id="gw" maxlength="40" autocomplete="off" aria-label="La parola segreta" placeholder="La parola segreta"><button class="go">Provo questa</button></form>':'')+(S.r.mode==='scritta'?clueList():'')+(host()&&!me?'<button class="txt" data-a="force">Vai avanti senza risposta</button>':'')}
 function vResult(){const r=S.r,q=r.result,one=q.imp.length===1,names=q.imp.map(i=>esc(P(i).name)).join(' e ');
   const rank=[...S.players].sort((a,b)=>b.score-a.score);
-  const why=q.caught?(one?'Trovato! Tutti gli altri prendono 1 punto.':`${esc(P(q.caught).name)} è stato scoperto: tutti gli altri prendono 1 punto.`):`${q.tie?'Ancora pareggio':'Avete accusato '+esc(P(q.voted[0]).name)}: ${one?'l\'impostore prende 2 punti':'gli impostori prendono 2 punti ciascuno'}.`;
+  const why=q.caught?(one?'Trovato! Chi lo ha votato prende 1 punto.':`${esc(P(q.caught).name)} è stato scoperto: chi ha votato un impostore prende 1 punto.`):`${q.tie?'Ancora pareggio':'Avete accusato '+esc(P(q.voted[0]).name)}: ${one?'l\'impostore prende 2 punti':'gli impostori prendono 2 punti ciascuno'}.`;
   return top()+`<div class="reveal ${q.caught?'good':''}"><div class="fs">${q.imp.map(i=>face(P(i).look,true)).join('')}</div><h2>${one?'L\'impostore era '+names:'Gli impostori erano '+names}</h2><p>${why}</p>${q.guess?`<p>${q.guess.ok?'Ha indovinato la parola: 1 punto in più.':q.guess.text?`Ha provato con "${esc(q.guess.text)}", sbagliato.`:'Non ha provato a indovinare.'}</p>`:''}</div>
   <div class="mid"><p>La parola era</p><div class="word">${esc(q.word)}</div></div>
   <section class="panel"><h3>Classifica</h3><ul class="list">${rank.map(p=>`<li>${face(p.look,q.imp.includes(p.id))}<span class="grow">${esc(p.name)}</span>${q.gain[p.id]?`<span class="pt">+${q.gain[p.id]}</span>`:''}<b class="v">${p.score}</b></li>`).join('')}</ul></section>

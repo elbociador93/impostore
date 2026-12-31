@@ -84,6 +84,16 @@ function pool(s) {
 }
 const maxImp = n => Math.max(1, Math.floor((n - 1) / 2));
 
+// L'impostore può parlare per primo, ma di rado: 1 volta su 10 circa (meno, se i giocatori sono tantissimi).
+const RARO = 0.1;
+function ordine(ids, imp) {
+  const veri = ids.filter(i => !imp.includes(i)), falsi = ids.filter(i => imp.includes(i));
+  if (!veri.length || !falsi.length) return shuffle(ids);
+  const raro = randomInt(10000) < 10000 * Math.min(RARO, falsi.length / ids.length);
+  const first = pick(raro ? falsi : veri);
+  return [first, ...shuffle(ids.filter(i => i !== first))];
+}
+
 function startRound(room) {
   const ids = room.players.filter(p => online(p)).map(p => p.id), s = room.settings;
   if (ids.length < 3) err('Servono almeno 3 giocatori collegati.');
@@ -95,9 +105,7 @@ function startRound(room) {
   const rs = s.mode === 'scritta' ? { ...s, timer: true, secs: SECS_DISTANZA } : { ...s };
   const k = s.multi ? Math.min(s.nImp, maxImp(ids.length)) : 1;
   const imp = shuffle(ids).slice(0, k);
-  // L'impostore non parla mai per primo.
-  const first = pick(ids.filter(i => !imp.includes(i)));
-  const order = [first, ...shuffle(ids.filter(i => i !== first))];
+  const order = ordine(ids, imp);
   room.round++; room.note = ''; room.phase = 'reveal';
   room.r = { word: w, cat: c, imp, order, s: rs, ready: new Set(), giro: 1, turn: 0, clues: [], deadline: 0, votes: {}, cands: null, result: null };
   bump(room);
@@ -111,11 +119,10 @@ function nextTurn(room, text) {
   const r = room.r;
   r.clues.push({ id: r.order[r.turn], giro: r.giro, text });
   if (++r.turn >= r.order.length) { r.turn = 0; r.giro++; }
-  // Se nessuno ha ancora scritto nulla, l'impostore non deve trovarsi a iniziare. L'ordine di chi manca
-  // si rimescola sempre, non solo quando tocca a lui: altrimenti il cambio lo farebbe scoprire.
+  // Se nessuno ha ancora scritto nulla, chi viene dopo è di fatto il primo: vale la stessa regola.
+  // L'ordine di chi manca si rimescola sempre, non solo quando tocca all'impostore: altrimenti il cambio lo farebbe scoprire.
   if (r.s.mode === 'scritta' && !r.clues.some(c => c.text)) {
-    const rest = r.order.slice(r.turn), ok = rest.filter(i => !r.imp.includes(i));
-    if (ok.length) { const f = pick(ok); r.order = [...r.order.slice(0, r.turn), f, ...shuffle(rest.filter(i => i !== f))]; }
+    r.order = [...r.order.slice(0, r.turn), ...ordine(r.order.slice(r.turn), r.imp)];
   }
   if (r.giro > r.s.giri) { room.phase = 'vote'; r.deadline = 0; } else setClock(r);
   bump(room);
@@ -129,7 +136,8 @@ function tally(room) {
   const caught = best.length === 1 && r.imp.includes(best[0]) ? best[0] : null;
   r.result = { voted: best, counts: n, caught, tie: best.length > 1, gain: {}, guess: null };
   const give = (id, k) => { r.result.gain[id] = (r.result.gain[id] || 0) + k; const p = byId(room, id); if (p) p.score += k; };
-  if (caught) r.order.filter(i => !r.imp.includes(i)).forEach(i => give(i, 1));
+  // Impostore scoperto: il punto va solo a chi, nel voto decisivo, ha votato davvero un impostore.
+  if (caught) r.order.filter(i => !r.imp.includes(i) && r.imp.includes(r.votes[i])).forEach(i => give(i, 1));
   else r.imp.forEach(i => give(i, 2));
   if (caught && r.s.guess) { room.phase = 'guess'; setClock(r); } else { room.phase = 'result'; r.deadline = 0; }
   bump(room);
@@ -159,10 +167,8 @@ function remove(room, id) {
   r.order.splice(at, 1); delete r.votes[id];
   for (const k in r.votes) if (r.votes[k] === id) delete r.votes[k];
   if (r.cands) { r.cands = r.cands.filter(i => i !== id); if (r.cands.length < 2) { r.cands = null; r.votes = {}; } }
-  // Se esce il primo prima che qualcuno abbia parlato, il nuovo primo non può essere l'impostore.
-  if (!r.clues.length && r.turn === 0 && r.imp.includes(r.order[0])) {
-    const j = r.order.findIndex(i => !r.imp.includes(i)); [r.order[0], r.order[j]] = [r.order[j], r.order[0]];
-  }
+  // Se esce il primo prima che qualcuno abbia parlato, si sorteggia un nuovo ordine con la stessa regola.
+  if (!r.clues.length && r.turn === 0 && at === 0) r.order = ordine(r.order, r.imp);
   if (room.phase === 'reveal') { if (r.order.every(i => r.ready.has(i))) startClues(room); }
   else if (room.phase === 'clues') {
     if (at < r.turn) r.turn--;
